@@ -2,9 +2,11 @@
 
 [![Rust](https://img.shields.io/badge/language-Rust-orange.svg)](https://www.rust-lang.org/)
 [![WebAssembly](https://img.shields.io/badge/target-WASM-blue.svg)](https://webassembly.org/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-WASM%20Engine-blueviolet.svg)](https://ayush-roy-21.github.io/EigenVM/)
 [![Status](https://img.shields.io/badge/status-Production%20Ready-brightgreen.svg)]()
 [![Tests](https://img.shields.io/badge/tests-94%20passing-success.svg)]()
 
+> **🌐 Live Interactive Demo:** [https://ayush-roy-21.github.io/EigenVM/](https://ayush-roy-21.github.io/EigenVM/)  
 > **Project Context:** Cognton AI Internship — Round 1 Coding Submission  
 > **Author:** Ayush Roy  
 > **Scope:** A minimal, deterministic, from-scratch Ethereum Virtual Machine (EVM) bytecode interpreter written in Rust, complete with gas accounting, storage/memory/stack state management, a rich CLI, and a high-aesthetic live WebAssembly browser engine.
@@ -110,7 +112,9 @@ cargo run -p evm-cli -- --file examples/fibonacci.hex --verbose
 ### 3. Launch the Live WebAssembly Browser Engine (`demo/`)
 Our compiled WebAssembly binary (`demo/pkg/`) runs directly in any modern browser at near-native speed.
 
-To launch the live interactive debugger:
+👉 **[Launch Live Online Debugger & Engine](https://ayush-roy-21.github.io/EigenVM/)**
+
+To run the interactive debugger locally on your machine instead:
 ```bash
 # Start a simple local HTTP server from project root
 python -m http.server 8080 --directory demo

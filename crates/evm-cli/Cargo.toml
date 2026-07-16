@@ -1,0 +1,14 @@
+[package]
+name = "evm-cli"
+version = "0.1.0"
+edition = "2021"
+description = "CLI interface for the Minimal EVM interpreter"
+
+[[bin]]
+name = "evm-cli"
+path = "src/main.rs"
+
+[dependencies]
+evm-core = { path = "../evm-core" }
+clap = { version = "4", features = ["derive"] }
+hex = "0.4"

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal EVM in Rust — WASM Live Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Navbar -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="brand-icon">EVM</div>
+                <div>
+                    <h1 class="brand-title">Minimal EVM in Rust</h1>
+                    <div class="brand-subtitle">WebAssembly Live Bytecode Engine & Debugger</div>
+                </div>
+            </div>
+            <div class="nav-badges">
+                <div class="badge badge-wasm"> WASM Powered</div>
+                <div id="engine-status" class="badge badge-status loading">
+                    <span class="dot"></span> Initializing Engine...
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <main class="main-grid">
+            <!-- Left Column: Controls & Bytecode Input -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title"> Bytecode & Configuration</h2>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="preset-select">Curated Example Contracts</label>
+                    <select id="preset-select" class="select-custom">
+                        <option value="-1">-- Loading Presets... --</option>
+                    </select>
+                    <div id="preset-desc" class="preset-description">
+                        Select an example contract above to auto-populate exact bytecode and description.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-label">
+                        <span>Raw EVM Bytecode (Hex)</span>
+                        <span id="byte-counter" style="color:var(--accent-cyan)">0 bytes</span>
+                    </div>
+                    <textarea id="bytecode-input" class="textarea-custom" spellcheck="false"
+                        placeholder="e.g. 604260005260005100 (PUSH1 0x42 PUSH1 0x00 MSTORE PUSH1 0x00 MLOAD STOP)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="gas-input">Execution Gas Limit</label>
+                    <input id="gas-input" type="number" class="input-custom" value="1000000" min="1">
+                    <div class="quick-gas-buttons">
+                        <button class="btn-pill" data-gas="1000000">1,000,000 (Default)</button>
+                        <button class="btn-pill" data-gas="100000">100,000</button>
+                        <button class="btn-pill" data-gas="1000">1,000 (Low / OOG)</button>
+                    </div>
+                </div>
+
+                <button id="btn-execute" class="btn-execute">
+                    <span>▶ Execute Bytecode in WASM Engine</span>
+                </button>
+            </section>
+
+            <!-- Right Column: Live Output & Step Debugger -->
+            <section class="panel" style="gap:1.25rem;">
+                <div class="panel-header">
+                    <h2 class="panel-title">Execution Results & Live Stepper</h2>
+                    <div id="summary-status" class="status-badge status-success">
+                        <span id="status-text">READY</span>
+                    </div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="summary-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Gas Used / Burned</div>
+                        <div id="metric-gas-used" class="metric-value">0</div>
+                        <div class="gas-bar-container">
+                            <div id="gas-bar-fill" class="gas-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Gas Remaining</div>
+                        <div id="metric-gas-rem" class="metric-value">1,000,000</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Memory Allocation</div>
+                        <div id="metric-memory" class="metric-value">0 bytes</div>
+                    </div>
+                </div>
+
+                <!-- Return Output Data -->
+                <div class="metric-card" style="padding:0.75rem 1rem;">
+                    <div class="metric-label">Return / Revert Output Data</div>
+                    <div id="metric-output" class="metric-value"
+                        style="font-size:0.95rem;color:var(--accent-purple);word-break:break-all;">(None)</div>
+                </div>
+
+                <!-- Debugger Stepper Bar -->
+                <div class="debugger-bar">
+                    <div class="debugger-controls">
+                        <button id="btn-reset" class="btn-debug" title="Reset to initial state">⏮ Reset</button>
+                        <button id="btn-prev" class="btn-debug" title="Previous Instruction">◀ Step Back</button>
+                        <button id="btn-play" class="btn-debug" title="Play / Pause Auto Step"
+                            style="border-color:var(--accent-cyan);color:var(--accent-cyan);">▶ Auto Step</button>
+                        <button id="btn-next" class="btn-debug" title="Next Instruction">Step Forward ▶</button>
+                        <button id="btn-end" class="btn-debug" title="Jump to final halted state">⏭ End</button>
+                    </div>
+                    <div id="step-indicator" class="step-indicator">Step 0 of 0</div>
+                </div>
+
+                <!-- Visualizer Split (Stack & Storage) -->
+                <div class="visualizer-grid">
+                    <!-- Stack Visualizer -->
+                    <div class="vis-card">
+                        <div class="vis-header">
+                            <span> Live Stack Visualizer (Top → Bottom)</span>
+                            <span style="color:var(--accent-cyan);font-size:0.75rem;">256-bit Words</span>
+                        </div>
+                        <div id="stack-list" class="stack-list">
+                            <div class="empty-state">Stack Empty (Initial State)</div>
+                        </div>
+                    </div>
+
+                    <!-- Storage Visualizer -->
+                    <div class="vis-card">
+                        <div class="vis-header">
+                            <span> Storage State (Persistent Key-Value Map)</span>
+                            <span style="color:var(--accent-purple);font-size:0.75rem;">Slot => Value</span>
+                        </div>
+                        <div id="storage-grid" class="storage-grid">
+                            <div class="empty-state">Storage untouched</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instruction Trace Table -->
+                <div class="vis-card" style="padding:0;border:none;">
+                    <div class="vis-header" style="padding:0.5rem 0.25rem;">
+                        <span> Instruction Execution Trace Table (Click any row to jump stepper)</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="trace-table">
+                            <thead>
+                                <tr>
+                                    <th>Step</th>
+                                    <th>PC</th>
+                                    <th>Opcode</th>
+                                    <th>Gas Remaining</th>
+                                    <th>Stack Summary</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trace-table-body">
+                                <tr>
+                                    <td colspan="5" style="text-align:center;color:var(--text-muted);padding:2rem;">Run
+                                        bytecode above to view trace.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- App JS as ES Module -->
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>

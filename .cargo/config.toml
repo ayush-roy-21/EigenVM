@@ -1,0 +1,7 @@
+# Use the GNU toolchain since MSVC Build Tools are not installed
+# This avoids needing to specify +stable-x86_64-pc-windows-gnu on every command
+# [build]
+# target = "x86_64-pc-windows-gnu"
+
+[target.x86_64-pc-windows-gnu]
+rustflags = []

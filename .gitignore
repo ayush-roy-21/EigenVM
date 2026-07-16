@@ -1,0 +1,17 @@
+# Rust & Cargo build artifacts (MUST BE IGNORED)
+/target/
+**/*.rs.bk
+
+# Local Cargo configuration
+/.cargo/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# (Optional: Uncomment below if you DO NOT want pre-compiled WASM binaries in git)
+# /demo/pkg/

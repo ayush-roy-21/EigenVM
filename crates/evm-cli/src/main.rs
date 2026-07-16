@@ -121,6 +121,8 @@ fn main() -> ExitCode {
         } else {
             "FAILURE (ERROR)"
         }
+    } else if !result.output.is_empty() {
+        "FAILURE (REVERT)"
     } else {
         "FAILURE"
     };

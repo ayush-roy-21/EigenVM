@@ -200,6 +200,7 @@ impl Interpreter {
                 Ok(InstructionResult::Revert(data)) => {
                     output = data;
                     success = false;
+                    error_msg = Some("execution reverted (Revert)".to_string());
                     break;
                 }
                 Err(e) => {
@@ -377,7 +378,7 @@ impl Interpreter {
                 let offset = self.stack.pop()?;
                 let offset = u256_to_usize(offset)?;
                 // Charge memory expansion gas
-                let expansion = self.memory.expansion_cost(offset, 32);
+                let expansion = self.memory.expansion_cost(offset, 32)?;
                 self.gas.consume(expansion)?;
                 let value = self.memory.load(offset);
                 self.stack.push(value)?;
@@ -388,7 +389,7 @@ impl Interpreter {
                 let value = self.stack.pop()?;
                 let offset = u256_to_usize(offset)?;
                 // Charge memory expansion gas
-                let expansion = self.memory.expansion_cost(offset, 32);
+                let expansion = self.memory.expansion_cost(offset, 32)?;
                 self.gas.consume(expansion)?;
                 self.memory.store(offset, value);
                 Ok(InstructionResult::Continue)
@@ -398,7 +399,7 @@ impl Interpreter {
                 let value = self.stack.pop()?;
                 let offset = u256_to_usize(offset)?;
                 // Charge memory expansion gas
-                let expansion = self.memory.expansion_cost(offset, 1);
+                let expansion = self.memory.expansion_cost(offset, 1)?;
                 self.gas.consume(expansion)?;
                 // Store the least significant byte
                 let byte = value.byte(0);
@@ -474,7 +475,7 @@ impl Interpreter {
                 let size = u256_to_usize(size)?;
                 // Charge memory expansion
                 if size > 0 {
-                    let expansion = self.memory.expansion_cost(offset, size);
+                    let expansion = self.memory.expansion_cost(offset, size)?;
                     self.gas.consume(expansion)?;
                 }
                 let data = self.memory.load_range(offset, size);
@@ -487,7 +488,7 @@ impl Interpreter {
                 let size = u256_to_usize(size)?;
                 // Charge memory expansion
                 if size > 0 {
-                    let expansion = self.memory.expansion_cost(offset, size);
+                    let expansion = self.memory.expansion_cost(offset, size)?;
                     self.gas.consume(expansion)?;
                 }
                 let data = self.memory.load_range(offset, size);
@@ -924,6 +925,7 @@ mod tests {
             0xfd, // REVERT
         ]);
         assert!(!result.success);
+        assert_eq!(result.error.as_deref(), Some("execution reverted (Revert)"));
     }
 
     // ── Error handling tests ────────────────────────────────────────────

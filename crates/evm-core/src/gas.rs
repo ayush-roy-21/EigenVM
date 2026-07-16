@@ -134,23 +134,27 @@ pub fn sstore_dynamic_cost(current_value: &ruint::aliases::U256, new_value: &rui
     }
 }
 
-/// Calculates the gas cost of memory at a given word count.
+/// Calculates the gas cost of memory at a given word count safely.
 ///
 /// Yellow Paper formula: `cost = G_memory * words + words² / 512`
-/// where G_memory = 3.
-pub fn memory_gas_cost(word_count: usize) -> u64 {
+/// where G_memory = 3. Returns `None` on overflow.
+pub fn memory_gas_cost(word_count: usize) -> Option<u64> {
     let w = word_count as u64;
-    3 * w + (w * w) / 512
+    let linear = w.checked_mul(3)?;
+    let quad = w.checked_mul(w)?.checked_div(512)?;
+    linear.checked_add(quad)
 }
 
-/// Calculates the *additional* gas required to expand memory to the new size.
+/// Calculates the *additional* gas required to expand memory to the new size safely.
 ///
-/// Returns 0 if no expansion is needed.
-pub fn memory_expansion_gas(current_word_count: usize, new_word_count: usize) -> u64 {
+/// Returns `Some(0)` if no expansion is needed, or `None` on overflow.
+pub fn memory_expansion_gas(current_word_count: usize, new_word_count: usize) -> Option<u64> {
     if new_word_count <= current_word_count {
-        return 0;
+        return Some(0);
     }
-    memory_gas_cost(new_word_count) - memory_gas_cost(current_word_count)
+    let new_cost = memory_gas_cost(new_word_count)?;
+    let current_cost = memory_gas_cost(current_word_count)?;
+    new_cost.checked_sub(current_cost)
 }
 
 #[cfg(test)]
@@ -246,15 +250,15 @@ mod tests {
 
     #[test]
     fn memory_gas_formula() {
-        assert_eq!(memory_gas_cost(0), 0);
-        assert_eq!(memory_gas_cost(1), 3); // 3*1 + 1/512 = 3
-        assert_eq!(memory_gas_cost(2), 6); // 3*2 + 4/512 = 6
+        assert_eq!(memory_gas_cost(0), Some(0));
+        assert_eq!(memory_gas_cost(1), Some(3)); // 3*1 + 1/512 = 3
+        assert_eq!(memory_gas_cost(2), Some(6)); // 3*2 + 4/512 = 6
     }
 
     #[test]
     fn memory_expansion_gas_calc() {
-        assert_eq!(memory_expansion_gas(0, 1), 3);
-        assert_eq!(memory_expansion_gas(1, 2), 3);
-        assert_eq!(memory_expansion_gas(1, 1), 0); // no expansion
+        assert_eq!(memory_expansion_gas(0, 1), Some(3));
+        assert_eq!(memory_expansion_gas(1, 2), Some(3));
+        assert_eq!(memory_expansion_gas(1, 1), Some(0)); // no expansion
     }
 }

@@ -64,8 +64,8 @@ Minimal EVM/
    $$\text{Memory Gas}(w) = 3w + \left\lfloor \frac{w^2}{512} \right\rfloor$$
    where $w$ is the highest word index accessed ($\lceil \text{bytes} / 32 \rceil$).
 
-4. **EIP-2929 Storage Gas Modeling**  
-   `SSTORE` operations track slot state transitions: writing a non-zero value to a virgin slot (`0 -> N`) charges `20,000` gas (`G_SSET`), while updating an already initialized slot or resetting charges `2,100` gas (`G_SRESET`), ensuring realistic gas consumption profiles.
+4. **Simplified Storage Gas Modeling**  
+   `SSTORE` operations track dynamic slot state transitions: setting a zero slot to a non-zero value (`0 -> N`) charges `20,000` gas (`G_SSET`), modifying an already non-zero slot charges `2,900` gas (`G_SRESET`), and setting a slot to its existing value (no-op) charges `100` gas (`G_WARMACCESS`). This provides a clean, simplified model inspired by EIP-2200 and EIP-3529 without full warm/cold access list overhead.
 
 5. **Full Step-by-Step Execution Tracing**  
    During execution, the engine emits a vector of `TraceStep` snapshots containing `(pc, opcode, gas_remaining, stack_snapshot, memory_size)`. This enables granular debugging in the CLI and powers our interactive web debugger.

@@ -9,7 +9,12 @@
 > **🌐 Live Interactive Demo:** [https://ayush-roy-21.github.io/EigenVM/](https://ayush-roy-21.github.io/EigenVM/)    
 > **Author:** Ayush Roy
 > ## Demo Video
-Watch the walkthrough here: [Loom Video](https://www.loom.com/share/27b9d3902da8484c9f5d17ae6d18e2bc)
+Watch the walkthrough here: 
+
+
+https://github.com/user-attachments/assets/940f0be1-516e-44eb-bd63-0ccd14863a48
+
+
 > **Scope:** A minimal, deterministic, from-scratch Ethereum Virtual Machine (EVM) bytecode interpreter written in Rust, complete with gas accounting, storage/memory/stack state management, a rich CLI, and a high-aesthetic live WebAssembly browser engine.
 
 ---
